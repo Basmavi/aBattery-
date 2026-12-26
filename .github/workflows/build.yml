@@ -1,1 +1,25 @@
-
+name: aBattery APK
+on:
+  push:
+    paths: ['aBattery.zip', '.github/workflows/build.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - run: unzip -oq aBattery.zip -d src
+      - run: gradle -p src assembleRelease --no-daemon
+      - run: cp src/app/build/outputs/apk/release/app-release.apk aBattery.apk
+      - run: gh release create "v${GITHUB_RUN_NUMBER}" aBattery.apk --title "aBattery 1.${GITHUB_RUN_NUMBER}" --notes "aBattery" --latest
+        env:
+          GH_TOKEN: ${{ github.token }}
